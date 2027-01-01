@@ -6,3 +6,5 @@ After=network-online.target
 [Service]
 Type=oneshot
 ExecStart=/usr/local/bin/check_wifi.sh
+# A hung run would stop the timer from starting another
+TimeoutStartSec=120

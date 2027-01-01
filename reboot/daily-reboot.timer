@@ -1,0 +1,10 @@
+[Unit]
+Description=Reboot daily at 2 AM
+
+[Timer]
+OnCalendar=*-*-* 02:00:00
+# Do not catch up on a missed reboot: it would restart a Pi that was just powered on
+Persistent=false
+
+[Install]
+WantedBy=timers.target

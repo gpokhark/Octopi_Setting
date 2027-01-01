@@ -1,114 +1,69 @@
-# Octopi Setting
-- This repository will provide help and guidance to setup Octoprint on a raspberry pi.
-- Clone this repository for help with regards to setting up camera and to deal with the wifi connectivity issue.
+# OctoPi Settings
 
-# fixcam.sh
-- Its a shell script to set the focus, exposure for the camera.
-- It runs automctically when we start a terminal session for this raspberry pi, for that I added following lines at the end of the `.bashrc` file
-    ```bash
-    #run fixcam.sh at startup
-    echo "Running fixcam.sh"
-    sh /home/pi/Octopi_Setting/fixcam.sh
-   ```
-- `undo_fixcam.sh` is a file to undo the effects of `fixcam.sh`.
-- Add following lines to `/etc/rc.local` file to automatically run the script at startup. This does not need us to start any terminal session.
-    ```bash
-    sudo nano /etc/rc.local
-    #run fixcam.sh at startup
-    echo "Running fixcam.sh"
-    sh /home/pi/Octopi_Setting/fixcam.sh
+Scripts and systemd units for a Raspberry Pi running [OctoPrint](https://octoprint.org/).
 
-    exit 0
-    ```
-- Check what controls your camera actually supports
-    ```bash
-    v4l2-ctl -d /dev/video0 --list-ctrls
-    v4l2-ctl -d /dev/video0 --all # Basic device info	
-    ```
-- Run following steps to enable fixcam.service at boot -
-    - Copy paste the `fixcam.service` file - `sudo cp fixcam.service /etc/systemd/system/fixcam.service`.
-    - Now tell systemd to recognize the new service - `sudo systemctl daemon-reload`.
-    - Enable the service to run at boot - `sudo systemctl enable fixcam.service`.
-    - Start the service manually - `sudo systemctl start fixcam.service`.
-    - Check the status - `sudo systemctl status fixcam.service`.
-- Set following settings in the boot file -
-    ``` bash
-    sudo nano /boot/octopi.txt
-    ```
-    - Add following lines - `camera_usb_options="-r 1920x1080 -f 30"`
+| Feature  | What it does | When it runs |
+|----------|--------------|--------------|
+| `camera` | Sets fixed focus and exposure on the USB camera | At boot |
+| `fan`    | Turns a fan on GPIO 23 on above 48 °C | 3 min after boot, then every 5 min |
+| `wifi`   | Restarts Wi-Fi if the router stops answering | 2 min after boot, then every 4 min |
+| `reboot` | Reboots the Pi | Daily at 2 AM |
 
-# Raspberry pi static ip address
-- To setup static ip address for your raspberry pi - https://www.makeuseof.com/raspberry-pi-set-static-ip/
-- Add following lines to `sudo nano /etc/wpa_supplicant/wpa_supplicant.conf`
-    ```text
-    country=US
-    ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=netdev
-    ap_scan=1
+## Install
 
-    update_config=1
-    network={
-        ssid="SSID"
-        psk="password"
-        priority=1
-    }
+```bash
+git clone <repo-url> Octopi_Setting
+cd Octopi_Setting
+./setup.sh install camera fan wifi   # pick any features, or: all
+```
 
-    network={
-        ssid="SSID2"
-        psk="password2"
-        priority=2 #higher number indicates higher priority
-    }
-    ```
-- Add following lines to the end of the file - `sudo nano /etc/dhcpcd.conf`
-    ```text
-    interface wlan0
-    static ip_address=192.168.0.xx/24
-    static routers=192.168.0.1
-    static domain_name_servers=192.168.0.1 xx.xx.xx.xx
-    ```
+> **Warning:** `reboot` restarts the Pi at 2 AM even if a print is running. `all` includes it.
 
-# Wi-Fi connectivity issue
-- Ensure that you have setup static ip address for your raspberry pi.
-- Ensure that the command `sudo ifconfig wlan0 up` and `sudo ifconfig wlan0 down` works without the user password requirement.
-    - To run the aforementioned commands without password, do following steps
-         ```bash
-         cd /etc/sudoers.d
-         sudo nano 010_pi-nopasswd
-         ```
-         Add following line to the file
-         ```nano
-         pi ALL=(ALL) NOPASSWD: /sbin/ifconfig wlan0 up, /sbin/ifconfig wlan0 down
-         ```
-         Here `pi` indicates the username of the raspberry update it as per your name.
-    - Try running the command `sudo ifconfig wlan0 up` and `sudo ifconfig wlan0 down`, it shouldn't ask for password.
-    - Beware before running the previous command ensure that you have not recently typed the password for any other `sudo` command or else try this in a new terminal.
-    - To know more about this search the command - `sudo visudo`
-- `check_wifi.sh` - script to check if raspberry pi is still connected to the wifi or not. If not then it restarts the wlan0.
-- Add a cron job to check the wifi connectivity every 5 minutes - `sudo crontab -e`
-    ```bash
-    # cron job for checking the wifi connection every 5 minutes
-    */5 * * * * /home/pi/Octopi_Setting/check_wifi.sh > /dev/null 2>&1
-    ```
-- Additiona resources - 
-    - https://www.cyberciti.biz/faq/linux-show-what-cron-jobs-are-setup/
-    - https://www.cyberciti.biz/faq/how-do-i-add-jobs-to-cron-under-linux-or-unix-oses/
-    - https://forums.fedoraforum.org/showthread.php?180471-Editing-sudoers-to-allow-ifconfig-only-on-certain-interfaces
-    - https://unix.stackexchange.com/questions/163347/add-test-user-to-the-sudoers-file-to-run-ifconfig
-    
-# Automatic temperature controlled fan
-- `my_pi_temp.sh` - shell script to check the raspberry pi GPU and CPU temperature. Source - [link](https://www.cyberciti.biz/faq/linux-find-out-raspberry-pi-gpu-and-arm-cpu-temperature-command/)
-- `temp_fan.sh` - shell script that automatically checks the raspberry pi temperature and turns on the fan if the temperature is above **48 degree C**. Source - [link](https://embeddedcomputing.com/technology/software-and-os/ides-application-programming/raspberry-pi-cooling-fan-control-with-bash-scripting)
-- Add a cron job to check the temperature every 2 minutes - `sudo crontab -e`
-    ```bash
-    # cron job for checking the wifi connection every 5 minutes
-    */2 * * * * /home/pi/Octopi_Setting/temp_fan.sh > /dev/null 2>&1
-   ```
-- To use the `temp_fan.sh` script just as it is make sure that the fan is connected to **GPIO pin 23** or else update the gpio pin number in the script accordingly.
+Scripts are copied to `/usr/local/bin`, so run `install` again after editing or pulling changes.
 
-# Difference between #!/bin/bash and #!/bin/sh
-- Read this link - https://askubuntu.com/questions/141928/what-is-the-difference-between-bin-sh-and-bin-bash.
-- Make sure that your raspberry pi scripts are `#!/bin/sh`
+```bash
+./setup.sh status fan
+./setup.sh uninstall fan
+journalctl -u fan-control.service -n 30   # logs for any service
+sudo systemctl start fan-control.service  # run once now
+```
 
-# cron job 
-- List all cron jobs - `sudo crontab -l`
-- Add or Modify cron job - `sudo crontab -e`
-- Cron job logs - `grep CRON /var/log/syslog`
+Service names: `fixcam`, `fan-control`, `wifi-keepalive`, `daily-reboot`.
+
+### Upgrading from an earlier layout
+
+Run `./setup.sh install` for each feature you use. The camera service used to run from the clone directory, so it stops working until reinstalled. Also delete any old lines that call these scripts from `~/.bashrc`, `/etc/rc.local` or `sudo crontab -e`.
+
+## Camera
+
+Needs `v4l2-ctl` (package `v4l-utils`). The values in `camera/fixcam.sh` suit one particular camera and position, so check what yours supports:
+
+```bash
+v4l2-ctl -d /dev/video0 --list-ctrls
+v4l2-ctl -d /dev/video0 --all
+```
+
+To turn autofocus back on, run `camera/undo_fixcam.sh`.
+
+To set the stream resolution and frame rate, add this to `/boot/octopi.txt`:
+
+```bash
+camera_usb_options="-r 1920x1080 -f 30"
+```
+
+## Fan
+
+Connect the fan control to GPIO 23. To change the pin or threshold, edit `FAN_PIN` or `ON_TEMP` in `fan/check_temp.sh`. `pi_temp.sh` prints the current temperatures.
+
+## Wi-Fi
+
+Needs NetworkManager (`nmcli`).
+
+A static IP address is optional. Replace the placeholders with values for your network:
+
+```bash
+nmcli connection show   # find the connection name
+sudo nmcli connection modify "<connection>" ipv4.method manual \
+  ipv4.addresses <static-ip>/24 ipv4.gateway <router-ip> ipv4.dns <router-ip>
+sudo nmcli connection up "<connection>"
+```

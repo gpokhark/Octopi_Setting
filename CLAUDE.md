@@ -18,7 +18,9 @@ journalctl -u <unit>                              # on the Pi; script output
 
 ## Architecture
 
-`setup.sh` is the only installer. Each feature folder (`camera`, `fan`, `wifi`, `reboot`) is handled by convention:
+`go2rtc/` is separate from `setup.sh`: its `install.sh` takes a camera IP, downloads a binary to `/opt/go2rtc` and generates the config there. Do not add it to `FEATURES`. The config in `install.sh` is repeated in the manual steps of `go2rtc/README.md`.
+
+`setup.sh` installs everything else. Each feature folder (`camera`, `fan`, `wifi`, `reboot`) is handled by convention:
 
 - every `*.sh` is copied to `/usr/local/bin`
 - every `*.service` and `*.timer` is copied to `/etc/systemd/system`
@@ -32,4 +34,4 @@ Services run as root, so scripts called by them need no `sudo`.
 
 - `reboot` can destroy a running print. Keep it out of `SAFE_FEATURES` (what `install all` installs) and keep the two interactive confirmations, with no flag to skip them.
 - Keep personal data out of the repository: use placeholders for network names, passwords, addresses, usernames and home directory paths.
-- `README.md` is the only user documentation; its feature table repeats the timer intervals and thresholds, so update both together.
+- User documentation is `README.md`, plus `go2rtc/README.md` for go2rtc. The feature table in `README.md` repeats the timer intervals and thresholds, so update both together.

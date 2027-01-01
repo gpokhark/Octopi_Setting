@@ -2,6 +2,8 @@
 
 Scripts and systemd units for a Raspberry Pi running [OctoPrint](https://octoprint.org/).
 
+For a Prusa Buddy3D network camera, see [Prusa Buddy3D camera](#prusa-buddy3d-camera-go2rtc). It has its own installer.
+
 | Feature  | What it does | When it runs |
 |----------|--------------|--------------|
 | `camera` | Sets fixed focus and exposure on the USB camera | At boot |
@@ -37,6 +39,8 @@ Run `./setup.sh install` for each feature you use. The camera service used to ru
 
 ## Camera
 
+This section is for a USB camera.
+
 Needs `v4l2-ctl` (package `v4l-utils`). The values in `camera/fixcam.sh` suit one particular camera and position, so check what yours supports:
 
 ```bash
@@ -68,3 +72,7 @@ sudo nmcli connection modify "<connection>" ipv4.method manual \
   ipv4.addresses <static-ip>/24 ipv4.gateway <router-ip> ipv4.dns <router-ip>
 sudo nmcli connection up "<connection>"
 ```
+
+## Prusa Buddy3D camera (go2rtc)
+
+Serves the camera's RTSP stream over HTTP for OctoPrint or a browser. See [go2rtc/README.md](go2rtc/README.md).

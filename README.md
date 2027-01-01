@@ -14,10 +14,11 @@ Scripts and systemd units for a Raspberry Pi running [OctoPrint](https://octopri
 ```bash
 git clone <repo-url> Octopi_Setting
 cd Octopi_Setting
-./setup.sh install camera fan wifi   # pick any features, or: all
+./setup.sh install camera fan wifi   # pick any of these, or: all
 ```
 
-> **Warning:** `reboot` restarts the Pi at 2 AM even if a print is running. `all` includes it.
+> **Warning:** `reboot` restarts the Pi at 2 AM even if a print is running, and that print will fail.
+> `install all` leaves it out. To install it, run `./setup.sh install reboot` in a terminal and confirm twice.
 
 Scripts are copied to `/usr/local/bin`, so run `install` again after editing or pulling changes.
 

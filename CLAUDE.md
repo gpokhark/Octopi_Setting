@@ -30,5 +30,6 @@ Services run as root, so scripts called by them need no `sudo`.
 
 ## Constraints
 
+- `reboot` can destroy a running print. Keep it out of `SAFE_FEATURES` (what `install all` installs) and keep the two interactive confirmations, with no flag to skip them.
 - Keep personal data out of the repository: use placeholders for network names, passwords, addresses, usernames and home directory paths.
 - `README.md` is the only user documentation; its feature table repeats the timer intervals and thresholds, so update both together.

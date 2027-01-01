@@ -61,7 +61,7 @@ This removes the service and `/opt/go2rtc`. `ffmpeg` stays, because OctoPrint us
      listen: ""
    streams:
      buddy: rtsp://<camera-ip>/live
-     buddy_mjpeg: ffmpeg:buddy#video=mjpeg#width=1280
+     buddy_mjpeg: ffmpeg:buddy#video=mjpeg#width=1280#raw=-q:v 5
    ```
 
 3. Test it before installing the service.
@@ -83,6 +83,7 @@ This removes the service and `/opt/go2rtc`. `ffmpeg` stays, because OctoPrint us
 
 ## Notes
 
+- `-q:v 5` sets the JPEG quality; lower numbers look better and use more bandwidth. Without it, `ffmpeg` uses a low default bitrate and the picture looks blocky. To change it, edit `/opt/go2rtc/go2rtc.yaml` and run `sudo systemctl restart go2rtc`. Running `install.sh` again resets it to 5.
 - Converting to MJPEG takes a lot of CPU. Watch it during a print, and use width 640 if the Pi struggles.
 - go2rtc has no password here, and its web page can change its configuration. Use it only on a network you trust, and never forward port 1984 to the internet.
 - Logs: `journalctl -u go2rtc -f`.

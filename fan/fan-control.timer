@@ -1,11 +1,9 @@
 [Unit]
-Description=Run fan control script every 5 minutes
+Description=Run fan control every 5 minutes
 
 [Timer]
 OnBootSec=3min
 OnUnitActiveSec=5min
-Persistent=true
 
 [Install]
 WantedBy=timers.target
-

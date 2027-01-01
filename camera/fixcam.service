@@ -1,10 +1,10 @@
 [Unit]
-Description=Fix Camera Settings at Boot
+Description=Fix camera settings at boot
 After=multi-user.target
 
 [Service]
 Type=oneshot
-ExecStart=/home/octopi/Octopi_Setting/fixcam.sh
+ExecStart=/usr/local/bin/fixcam.sh
 RemainAfterExit=true
 
 [Install]

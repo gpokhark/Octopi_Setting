@@ -5,3 +5,5 @@ After=multi-user.target
 [Service]
 Type=oneshot
 ExecStart=/usr/local/bin/check_temp.sh
+# A hung run would stop the timer from starting another
+TimeoutStartSec=30

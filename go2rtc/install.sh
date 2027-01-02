@@ -61,7 +61,7 @@ webrtc:
   listen: ""
 streams:
   buddy: rtsp://$camera_ip/live
-  buddy_mjpeg: ffmpeg:buddy#video=mjpeg#width=$width
+  buddy_mjpeg: ffmpeg:buddy#video=mjpeg#width=$width#raw=-q:v 5
 YAML
 
 install -d -m 755 "$APP_DIR"
